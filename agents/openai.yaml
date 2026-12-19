@@ -1,0 +1,4 @@
+interface:
+  display_name: "剪映字幕校对 · Jianying Subtitle Proofreader"
+  short_description: "对照原稿校对剪映字幕 · Check Jianying captions against a script"
+  default_prompt: "Use $jianying-subtitle-proofreader to compare the current Jianying captions with my manuscript. 先列出建议和疑问，暂不修改。"
