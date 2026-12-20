@@ -1,54 +1,62 @@
 # Jianying Subtitle Proofreader
 
-[简体中文](README.md) · [Try the example](#try-the-example) · [Skill instructions](SKILL.md) · [Download](https://github.com/lkejun017-web/jianying-subtitle-proofreader/releases/latest)
+[简体中文](README.md) · [Download](https://github.com/lkejun017-web/jianying-subtitle-proofreader/releases/latest) · [Bilingual instructions](SKILL.md) · [WorkBuddy results](#workbuddy-results)
 
-Give Codex a manuscript and the captions from Jianying. Review transcription mistakes, missing words and passages that need a second listen. Ask for a report first or have Codex apply clear corrections while keeping the original cue boundaries.
+Give your agent the manuscript and the captions recognized by Jianying. It compares phrases across cue boundaries and flags passages that need another listen. Review is the default. Request corrections explicitly to fix clear transcription errors while keeping segmentation, line breaks and timing.
 
-| One sentence in the manuscript | Two caption rows | Result |
+| Manuscript | Recognized captions | Suggestion |
 | --- | --- | --- |
 | Today we will review the final draft. | ① Today we will review | Keep |
 | ↳ Same sentence | ② the final **raft** | the final **draft** |
 
-If the script says “fifteen” and the captions say “fifty”, check the recording. Leave uncertain wording in place and flag it for review.
+**v1.1.0 defaults to your connected Jianying MCP service.** Use the same bilingual instructions across clients and models. Codex, Docker and desktop control are optional. The skill supplies the proofreading procedure. Your configured MCP service connects to Jianying and determines which actions are available. Per-cue editing over MCP alone remains unverified in this release.
 
-## Two workflows
+## Setup
 
-| | Live in Jianying | SRT file |
-| --- | --- | --- |
-| Requirements | macOS, Jianying Pro and Codex with local desktop control | UTF-8 SRT and Python 3.9+ |
-| Reference | DOCX, TXT, Markdown or pasted text | DOCX, TXT or Markdown |
-| Result | A report or requested edits to a selected timeline | A report or a new SRT with the source left intact |
-| Checks | Read the subtitle list back, check clip boundaries and basic formatting | Verify cue numbers, timing, corrected text and unchanged rows |
+1. Download `jianying-subtitle-proofreader-v1.1.0.zip` from the release page and extract it. Keep the skill folder intact. Back up any local customizations before upgrading.
+2. Choose a loading method below. Select your existing Jianying service for MCP tasks, or supply an SRT directly for file work.
+3. Start a new conversation and attach the manuscript. Name the draft or attach the captions. Choose a prompt below. Use a duplicate for important projects.
 
-One skill accepts Chinese and English prompts. Grant desktop access if prompted for live editing. The official Jianying MCP can help locate the project. MCP-only editing, Windows desktop control and WorkBuddy compatibility remain unverified. Neither workflow requires Docker.
+| Client | How to load the instructions |
+| --- | --- |
+| Agent with skill support | Import the `jianying-subtitle-proofreader` folder containing `SKILL.md` as directed by your client |
+| MCP client without a skill loader | Attach [SKILL.md](SKILL.md) as instructions or paste the English procedure into the conversation. The core workflow runs without local scripts |
+| WorkBuddy | Place the folder under `~/.workbuddy/skills/` and search for `jianying-subtitle-proofreader` in a new task |
+| Codex | Place the folder under `~/.codex/skills/` or your custom `$CODEX_HOME/skills/` and start a new conversation |
 
-## Install
+### Review only
 
-Clone the repository into your personal skills directory, or extract the release archive and place the folder named `jianying-subtitle-proofreader` containing `SKILL.md` under `~/.codex/skills/`.
+> Follow the Jianying Subtitle Proofreader instructions. Use only the connected Jianying MCP service to compare the recognized captions in “Campus interview copy” with the attached manuscript. List row numbers, original wording, suggestions and reasons. Flag names and numbers for listening. Leave the project unchanged.
 
-```sh
-git clone https://github.com/lkejun017-web/jianying-subtitle-proofreader.git "${CODEX_HOME:-$HOME/.codex}/skills/jianying-subtitle-proofreader"
-```
+### Correct a duplicate
 
-Start a new Codex conversation. Restart Codex if discovery has not refreshed. Make a copy of an important project before editing.
+> Use only Jianying MCP on the recognized captions in “Campus interview copy”. Fix clear transcription errors against the manuscript. Preserve spoken wording, segmentation, timing and style. Fetch the result again to verify the changes. If editing is unavailable, give me a change list. Avoid desktop control.
 
-## Example prompts
+### Files only
 
-**Review first**
+> Compare this SRT with the Word manuscript and save a separate corrected SRT. Preserve numbering, timing, line breaks and punctuation style. Check untouched rows and list uncertainties. Leave Jianying alone.
 
-> Use $jianying-subtitle-proofreader to compare the recognized captions on my current Jianying timeline with the attached speech. List the original lines, suggestions and reasons. Flag names and numbers. Do not edit anything yet.
+## Interpreting results
 
-**Edit a copy**
+- **Review reports** give row numbers, originals, suggestions, reasons and questions for listening. Partial reports should specify coverage.
+- **Project edits** should identify the resulting draft or revision and check both changed and untouched rows. Report unavailable checks for timing, style or trailing spaces. If a service returns only a task receipt, report job status.
+- **File edits** produce a separate SRT and a change list. The original file and the Jianying project stay intact. SRT cannot represent every native style.
 
-> Use $jianying-subtitle-proofreader on the duplicate draft I opened. Recognize Mandarin speech only if the timeline has no captions. Correct clear errors against the manuscript, keeping the actual speech, timing, segmentation and styling. Read the results back and flag uncertainties.
+## WorkBuddy results
 
-**Files only**
+Earlier tests used DeepSeek-V4.1-Flash. Other models can follow the instructions. The desktop tests used WorkBuddy Computer Use. They did not exercise the MCP-only workflow.
 
-> Use $jianying-subtitle-proofreader to compare this SRT with the Word manuscript. Write a separate corrected SRT and verify every timecode. Leave the desktop app alone.
+| Scenario | Observed result |
+| --- | --- |
+| WorkBuddy 5.12.3 with Word and SRT | Corrected two errors in six cues. All 12 boundaries and line breaks matched. The agent kept 38 in the captions and flagged 36 in the manuscript for listening |
+| WorkBuddy 5.13.2 with Jianying Pro 12.0.0 on macOS | Codex started recognition on a 10.5-second synthetic recording and opened the right-hand caption list. WorkBuddy independently corrected two seeded errors, 校队 → 校对 and 原高 → 原稿. Codex reopened the project and independently confirmed all four texts and eight boundaries |
+| Separate punctuation exercise | Edited only the final row, leaving three hidden text clips untouched. Tab inserted a trailing tab that the component omitted from readback. Setting the entire field and clicking a different cue removed it, confirmed after reopening |
 
-## Try the example
+Automatic track selection and starting recognition proved unreliable in WorkBuddy. For desktop mode, complete recognition and open the right-hand 字幕 (Captions) list first. See the [desktop guide](references/desktop.md) and watch for separate component permissions and credit prompts. Seeded errors test correction only. Long scrolling lists, complex styling, animations and Windows desktop control remain untested.
 
-Run these commands from the repository root. The example uses a short Chinese manuscript and a prepared edit list. The Python helper operates on local files without external model calls. When you use Codex or Jianying recognition, the respective service handles its own data processing.
+## Optional local helper
+
+Run the following from the repository root with Python 3.9+ and its standard library. The example uses a synthetic Chinese manuscript and a prepared edit list. The helper processes the specified files locally without external models or Jianying control.
 
 ```sh
 python3 -B scripts/proofread.py review examples/before.srt examples/manuscript.txt
@@ -56,13 +64,8 @@ python3 -B scripts/proofread.py apply examples/before.srt examples/edits.json co
 python3 -B scripts/proofread.py verify examples/before.srt examples/edits.json corrected.srt
 ```
 
-Expect differences in rows 2 and 4, then `verified_rows: 4` and `timing: matched`. Use a fresh output filename for each run. The `row` in the edit list counts from 1 in reading order. Each `before` must match the complete original caption. The helper refuses duplicate rows, stale text, changes to line count and overwriting files. It does not control Jianying.
+Expect differences at positions 2 and 4, then `verified_rows: 4` and `timing: matched`. Choose a fresh output filename on subsequent runs. The edit list uses one-based positions for `row` and exact original text for `before`. The helper rejects duplicate positions, stale text, line-count changes and overwriting existing files.
 
-## Validation and limits
+Comparison ignores whitespace and some punctuation. Repetitions can misalign. Split inputs longer than 16,000 normalized characters into corresponding sections. Manuscripts can be TXT, Markdown or DOCX body paragraphs and tables. Extract image text separately. Run offline tests with `python3 -B -m unittest discover -s tests`.
 
-- The desktop workflow was exercised on Jianying Pro 12.0.0 for Mac with a 10.5-second synthetic Mandarin clip at 30 fps. Three sentences yielded four captions. Two deliberately introduced homophones were corrected and a comma added. After reopening, all eight cue boundaries matched and one spot check found the same basic styling.
-- The timeline text order changed after reopening, and hidden text was still exposed. The skill targets the right-hand 字幕 (Captions) list. Long scrolling lists, rich text effects, animation and other app versions need further testing.
-- Diff suggestions ignore whitespace and some punctuation. Repeated passages may align incorrectly. If either input exceeds 16,000 normalized characters, split both into matching sections. DOCX extraction covers body paragraphs and tables without OCR. SRT cannot represent every native style.
-- Run the offline tests from the repository root with `python3 -B -m unittest discover -s tests`. They use temporary files.
-
-This is an independent Codex skill, unaffiliated with Jianying.
+This independent skill is unaffiliated with Jianying.
